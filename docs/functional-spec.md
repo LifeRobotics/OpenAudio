@@ -2,9 +2,11 @@
 
 **Status:** Approved for version 1 on 2026-12-28. The approval covers section 2.5
 and all requirements marked Agreed. Draft requirements are for later versions
-and are not approved.
+and are not approved. Token changes and the play controls were revised by the
+owner on 2026-12-29 (FR-035, FR-047, FR-064, FR-070, FR-076 to
+FR-084).
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
 This document is the source of truth for what OpenAudio must do. The reasons
 behind design choices are in [decisions.md](decisions.md).
@@ -34,11 +36,11 @@ were read on 2026-12-28 from the linked pages, not from full datasheets.
 
 | Item | Part or link | Already have it? | Notes |
 |------|--------------|------------------|-------|
-| Audio playback, option A | SparkFun Serial MP3 Player Shield, MY1690X, with 16 GB SD card | Not stated | MP3 and WAV; microSD up to 32 GB, FAT16 or FAT32; numbered file and folder names ([microSD page][mp3-sd]). 3.3 V serial control; 3.5 mm output drives small headphones, speakers need an amplifier ([hardware overview][mp3-hw]). See OQ-020. |
-| Main controller, option A | Arduino UNO, or an alternative if required | Not stated | UNO revision not stated. See OQ-021. |
+| Audio playback, option A | SparkFun Serial MP3 Player Shield, MY1690X, with 16 GB SD card | Yes | MP3 and WAV; microSD up to 32 GB, FAT16 or FAT32; numbered file and folder names ([microSD page][mp3-sd]). 3.3 V serial control; 3.5 mm output drives small headphones, speakers need an amplifier ([hardware overview][mp3-hw]). Fits the UNO, with a level shifter on the line to the MY1690X ([schematic][mp3-sch], v11). See OQ-020 and OQ-021. |
+| Main controller, option A | Arduino UNO R3, or an alternative if required | Yes | Used for the bench tests (DD-016). See OQ-021. |
 | Main controller, option B | [SparkFun Thing Plus ESP32 WROOM, Micro-B, WRL-15663][thing] | Yes | Bluetooth Classic and LE. Owner confirmed Micro-B USB and no SD card slot. See OQ-021 and OQ-031. |
 | Audio playback, option B | [SparkFun Tsunami Super WAV Trigger][tsunami] | Not stated | Uncompressed 16-bit 44.1 kHz WAV, up to 4096 files; MP3 not mentioned. 3.3 V logic, damaged by 5 V signals. Listed at USD 95.95. Does not meet FR-058 as listed. |
-| Tag reader | [DFRobot NFC Module V2.0, DFR0231-H][nfc] | Not stated | 13.56 MHz, PN532. Supply 3.3 to 5.5 V, 0 to 3.3 V logic. Maximum range listed as "≥10 mm", depending on tag size. Supports MIFARE Classic S50/S70, NTAG213/215/216 and MIFARE Ultralight. |
+| Tag reader | [DFRobot NFC Module V2.0, DFR0231-H][nfc] | Yes | 13.56 MHz, PN532. Supply 3.3 to 5.5 V, 0 to 3.3 V logic. Maximum range listed as "≥10 mm", depending on tag size. Supports MIFARE Classic S50/S70, NTAG213/215/216 and MIFARE Ultralight. |
 | Amplifier with Bluetooth | [Wuzhi Audio 2 x 50 W module, DFR0803][amp] | Yes | Board is marked ZK-502C. AUX and Bluetooth 5.0 inputs, volume knob. Supply 5 to 27 V per DFRobot; a Newegg ZK-502C listing, seen only in search results, gives 9 to 24 V. The owner's module is marked DC 5-27 V. The planned 12 V is within both (DD-004). At 12 V the vendor lists 2 x 12 W into 8 Ω or 2 x 20 W into 4 Ω, not 2 x 50 W. See OQ-022 and OQ-029. |
 | Power, option A | [Wondom PS-BC12111 (BCPB2)][bcpb2], 3 x 18650 in series | Not stated | 12 V DC output, maximum discharge current 10 A, charging input 15 to 24 V at up to 1.5 A, solar compatible with MPPT. Retailer figures. Fallback if the 5-cell option adds too much clutter. See OQ-023 and OQ-026. |
 | Power, option B | [Wondom PS-BC12112 (BCPB3)][bcpb3], 5 x 18650 in series | Not stated | Sold as an extension board. Charging input 5 to 24 V, solar supported. The listing mentions only two 5 V 2 A USB outputs, but the owner found several 14 to 21 V outputs connected in parallel. Owner may buy one to test. See OQ-023. |
@@ -47,7 +49,8 @@ were read on 2026-12-28 from the linked pages, not from full datasheets.
 | Buttons | Various momentary pushbuttons | Yes | |
 | Mode select | Quadrature encoder, continuous turn | Not stated | Possible. See OQ-006. |
 | Display | Basic screen or e-ink, as the primary output | Not stated | Possible. See OQ-007. |
-| Token mechanism | Servo or motor to play media in sequence from the cue | Not stated | Possible. See OQ-008. |
+| Input/output expander | [SparkFun SX1509 breakout][sx1509] | Not stated | 16 channels over I2C, 1.425 to 3.6 V supply, up to 15 mA sink per channel, addresses 0x3E, 0x3F, 0x70 or 0x71 ([datasheet][sx1509-ds]). To be tried (DD-023). |
+| Token mechanism | Servo or motor to play media in sequence from the cue | Not stated | To be planned later by the owner. Not used in the proof of concept (DD-022). |
 
 Prices at Core Electronics on 2026-12-28, in AUD including GST:
 
@@ -57,7 +60,8 @@ Prices at Core Electronics on 2026-12-28, in AUD including GST:
 | [MY1690X shield](https://core-electronics.com.au/sparkfun-serial-mp3-player-shield-my1690x-qwiic.html) | 29.05 |
 | [NFC module, DFR0231-H](https://core-electronics.com.au/gravity-uart-i2c-nfc-module.html) | 50.70 |
 | [Amplifier, DFR0803](https://core-electronics.com.au/hifi-digital-bluetooth-amplifier-50w-2.html) | 27.77 |
-| **Subtotal** | **159.37** |
+| [Expander, SX1509](https://core-electronics.com.au/sparkfun-16-output-i-o-expander-breakout-sx1509.html), read 2026-12-29 | 13.35 |
+| **Subtotal** | **172.72** |
 
 The subtotal leaves out the battery module, cells, speakers, SD card, cue
 mechanism, buttons, lights, tokens and enclosure. See FR-066 and OQ-038.
@@ -67,12 +71,15 @@ microphone (FR-024).
 
 [mp3-sd]: https://docs.sparkfun.com/SparkFun_Serial_MP3_Player_Shield-MY1690X/microsd/
 [mp3-hw]: https://docs.sparkfun.com/SparkFun_Serial_MP3_Player_Shield-MY1690X/hardware_overview/
+[mp3-sch]: https://github.com/sparkfun/SparkFun_Serial_MP3_Player_Shield-MY1690X
 [thing]: https://www.sparkfun.com/products/15663
 [tsunami]: https://www.sparkfun.com/products/18159
 [bcpb2]: https://www.audiophonics.fr/en/power-supply-kits/wondom-ps-bc12111-bcpb2-battery-bms-power-supply-charger-module-lithium-18650-with-protections-p-13079.html
 [bcpb3]: https://www.soundimports.eu/en/sure-electronics-ps-bc12112.html
 [nfc]: https://wiki.dfrobot.com/dfr0231-h/
 [amp]: https://www.dfrobot.com/product-2208.html
+[sx1509]: https://www.sparkfun.com/products/13601
+[sx1509-ds]: https://github.com/sparkfun/SparkFun_SX1509_Arduino_Library/tree/main/extras
 [t313]: https://www.dfrobot.com/product-890.html
 [t314]: https://www.dfrobot.com/product-893.html
 [t321]: https://www.dfrobot.com/product-932.html
@@ -137,18 +144,20 @@ release (DD-003) is the smaller set that is built first:
 Supporting requirements included with these five:
 
 - Maximum volume limit (FR-022).
-- Basic play controls (FR-002).
+- Basic play controls, play/pause and stop (FR-002, FR-076, FR-077).
 - SD card storage (FR-025), loaded by an adult copying files from a PC.
 - Linking tags to media by editing a text file (FR-040). Learn mode (FR-051)
   comes later.
-- Physical cue (FR-039), its next button (FR-049), early loading and gap
-  between tracks (FR-064, FR-070), and unknown tokens (FR-054).
+- Behaviour of the controls in special cases (FR-079 to FR-084).
+- Physical cue (FR-039), its next button (FR-049), token changes and the
+  gap between tracks (FR-064, FR-070), and unknown tokens (FR-054).
 - Album cards, card priority and card light (FR-045, FR-046, FR-047, FR-053,
   FR-059). Adult cards (FR-048) come later.
 - Radio mode with tokens ignored, and with no audio (FR-061, FR-056).
 - MP3 playback (FR-058).
 - Loop 1 and loop buttons (FR-050, FR-052).
-- Sleep timer extension, fade-out and cancel (FR-035, FR-041, FR-072).
+- Sleep timer extension, fade-out, cancel and pause behaviour (FR-035, FR-041,
+  FR-072, FR-078).
 - Adult-only panel and media loading (FR-034, FR-042).
 - Battery playback time, plug-in charging and battery safety (FR-036, FR-073,
   FR-074, FR-075).
@@ -186,10 +195,10 @@ requirement stays in its table with the status Withdrawn.
 | FR-006 | The system shall play back single-song media (single). | High | Test: VT-003 | Agreed |
 | FR-007 | The system shall play back multitrack media (album). | High | Test: VT-002 | Agreed |
 | FR-058 | The system shall play MP3 files directly, without conversion. | High | Test: VT-017 | Agreed |
-| FR-046 | An album card shall play only while it is in place, with play, stop, next track and previous track available. Removing the card shall stop its playback. | High | Test: VT-010 | Agreed |
-| FR-047 | A sensor shall detect that a card is in place. Inserting a card shall stop any current playback and take priority over the cue, and the system shall then wait for a play command. | High | Test: VT-004 | Agreed |
+| FR-046 | An album card shall play only while it is in place, with play/pause, stop, next track and previous track available. Removing the card shall stop its playback. | High | Test: VT-010 | Agreed |
+| FR-047 | A sensor shall detect that a card is in place. Inserting a card shall stop any current playback and take priority over the cue, and the system shall then wait for a play command. If play is pressed before the card has been read, the card shall play as soon as it is ready. | High | Test: VT-004 | Agreed |
 | FR-053 | After a card is removed, the system shall wait for the next instruction: play the token already at the reader, from its beginning, or load the next token from the cue. | High | Test: VT-004, VT-011 | Agreed |
-| FR-054 | If a cue token is not linked to media, the system shall play an "oops" sound, eject the token and move to the next one. | High | Test: VT-013 | Agreed |
+| FR-054 | If a cue token is not linked to media, the system shall play an "oops" sound, eject the token and move to the next one. The sound shall not interrupt a playing track. | High | Test: VT-013 | Agreed |
 | FR-056 | If radio mode has no audio configured, pressing play shall play the "oops" sound. | High | Test: VT-014 | Agreed |
 | FR-061 | In radio mode, the system shall ignore fob tokens in the cue. A card shall still interrupt playback (FR-047). | High | Test: VT-005, VT-014 | Agreed |
 | FR-008 | The system shall have a mode that simulates a radio by playing songs from an internal folder in shuffled order, with no repeats until all have played. Pressing play in radio mode shall start it, and next, previous, loop 1 (FR-050) and loop (FR-052) shall work. | High | Test: VT-005, VT-014, VT-019, VT-027 | Agreed |
@@ -205,9 +214,10 @@ requirement stays in its table with the status Withdrawn.
 | FR-028 | The system shall have an educational mode for learning languages or maths. | Medium | TBD | Draft |
 | FR-030 | The system shall have an alarm or wake-up mode featuring fade-in of selected music and lighting levels. | High | TBD | Draft |
 | FR-033 | The system shall resume an audiobook or podcast from where it stopped. | Low | TBD | Draft |
-| FR-035 | Each further press shall extend a running sleep timer by 15 minutes, up to a total of 2 hours. The control may be a button, lever or similar. | Medium | Test: VT-006 | Agreed |
+| FR-035 | Each further press shall extend a running sleep timer by 15 minutes, up to a total of 2 hours from the first press. The control may be a button, lever or similar. | Medium | Test: VT-006 | Agreed |
 | FR-041 | The system shall fade out the audio over the last 30 s of the sleep timer. | Medium | Test: VT-006 | Agreed |
 | FR-072 | Pressing stop shall cancel a running sleep timer. | Medium | Test: VT-006 | Agreed |
+| FR-078 | A running sleep timer shall keep running while playback is paused. | Medium | Test: VT-006 | Agreed |
 
 ### 3.2 Inputs and outputs
 
@@ -234,10 +244,18 @@ requirement stays in its table with the status Withdrawn.
 | FR-029 | The system shall have large interface buttons for interaction, with main buttons at least 10 mm across. | High | Measurement: VT-022 | Agreed |
 | FR-032 | The system shall allow a child to use all on-device controls without adult help, including changing modes, cueing, playing and pausing songs, and adjusting volume, except for anything an adult has locked (FR-048). | High | Test: VT-021 | Agreed |
 | FR-039 | The system shall have a physical cue that holds at least 3 fob tokens. The controller shall play the tokens in turn, without a further press of play, until the cue is empty. | High | Test: VT-003 | Agreed |
-| FR-064 | The controller shall move the next token to the reader before the current track ends, so that it is ready to play. | High | Test: VT-012 | Agreed |
+| FR-064 | When a cue track ends, the controller shall eject its token, move the next token to the reader and play it. It shall not move the next token while a track is playing, unless next is pressed (FR-049). | High | Test: VT-012 | Agreed |
 | FR-049 | While the cue is playing, the next button shall eject the current token and load the next one. There is no previous function for the cue: a played token is ejected, and must be put back in the cue to play again. | High | Test: VT-011 | Agreed |
 | FR-050 | The system shall have a loop 1 button that repeats the current track until the user stops it. | Medium | Test: VT-019 | Agreed |
 | FR-052 | The system shall have a loop button that repeats the current album or the radio set of songs until the user stops it. | Medium | Test: VT-019 | Agreed |
+| FR-076 | A single play/pause button shall start playback, pause it, and resume it from the same position. | High | Test: VT-032 | Agreed |
+| FR-077 | A stop button, separate from the play/pause button, shall stop playback. Pressing play after a stop shall restart the current track from its beginning. | High | Test: VT-032 | Agreed |
+| FR-079 | Moving the mode switch during playback shall stop playback, and the system shall then wait for a play command. While a card is in place, the card shall not be affected, and the new mode shall apply once the card is removed. | High | Test: VT-033 | Agreed |
+| FR-080 | Pressing next while waiting or paused shall act as it does while playing: move on, and play. | Medium | Test: VT-034 | Agreed |
+| FR-081 | For an album or the radio set: next on the last track, or the end of the last track, shall go to the first track if loop is on, and otherwise stop. Previous on the first track shall play that track again. After the set has finished, play shall start it again from its beginning. The radio set shall have a new random order each time it starts again. | High | Test: VT-034 | Agreed |
+| FR-082 | The previous and loop buttons shall do nothing while the cue is the source. | Medium | Test: VT-035 | Agreed |
+| FR-083 | Pressing loop 1 or loop again shall turn it off. Pressing stop shall also turn both off. Pressing next shall turn loop 1 off, but not loop. The end of the sleep timer shall not change either. | Medium | Test: VT-035 | Agreed |
+| FR-084 | If a tag is linked to a file that is missing from the SD card, the system shall treat the tag as not linked (FR-054, FR-059). | High | Test: VT-036 | Agreed |
 | FR-044 | The cue shall accept a 3D printed extension that makers can add to hold more tokens. | Medium | TBD | Draft |
 
 ### 3.4 Connectivity
@@ -270,8 +288,8 @@ requirement stays in its table with the status Withdrawn.
 
 | ID | Requirement | Priority | Verification | Status |
 |----|-------------|----------|--------------|--------|
-| FR-062 | The system shall respond to a button press, including starting and stopping sound, within 0.5 s, with a target of 0.2 s. | High | Test: VT-007 | Agreed |
-| FR-070 | The gap between the end of one fob track and the start of the next in the cue shall be no more than 1 s. | High | Test: VT-003 | Agreed |
+| FR-062 | The system shall respond to a button press, including starting and stopping sound, within 0.5 s, with a target of 0.2 s. If a token must be moved before sound can start, any current sound shall stop and the token shall start to move within this time, and FR-070 sets the wait for the next track. | High | Test: VT-007 | Agreed |
+| FR-070 | The gap from the end of a fob track, or from a press of next, to the start of the next fob track in the cue shall be no more than 5 s. | High | Test: VT-003 | Agreed |
 
 ### 3.8 Safety and compliance
 
@@ -314,17 +332,17 @@ IDs follow the same rules as requirement IDs.
 |----|--------------|------|----------------|
 | VT-001 | FR-003, FR-005, FR-045 | Present 5 cards and 5 fobs, 20 times each. | At least 198 of 200 are read correctly and none is misread. |
 | VT-002 | FR-007 | Play an album of test tracks 5 times. Linked cards are not needed. | Every track plays, in order, each time. |
-| VT-003 | FR-006, FR-039, FR-070 | Load 3 linked fobs and press play once. Repeat 10 times. | The correct songs play in order, with gaps of 1 s or less. |
+| VT-003 | FR-006, FR-039, FR-070 | Load 3 linked fobs and press play once. Repeat 10 times. | The correct songs play in order, with gaps of 5 s or less. |
 | VT-004 | FR-047, FR-053 | Insert, then remove, a card while a fob is playing. Repeat 20 times. | Sound stops, and nothing plays until play is pressed. |
 | VT-005 | FR-008, FR-061 | Start radio mode with fobs in the cue. | Radio songs play and no fob is moved. |
-| VT-006 | FR-011, FR-035, FR-041, FR-072 | Press the sleep timer once, then once more. Separately, start the timer, press stop, then play. | Sound fades over the last 30 s and stops 60 minutes after the first press, within 10 s. After stop, the timer no longer ends playback. |
-| VT-007 | FR-062 | Time 20 button presses that start or stop sound, using slow-motion video with sound or an onboard debug timer. | Every response is within 0.5 s. Record how many meet the 0.2 s target. |
+| VT-006 | FR-011, FR-035, FR-041, FR-072, FR-078 | Press the sleep timer once, then once more. During the run, pause for 5 minutes, then resume. Separately, start the timer, press stop, then play. | Sound fades over the last 30 s and stops 60 minutes after the first press, within 10 s. After stop, the timer no longer ends playback. |
+| VT-007 | FR-062 | Time 20 button presses that start or stop sound, using slow-motion video with sound or an onboard debug timer. | Every response is within 0.5 s, as defined in FR-062. Record how many meet the 0.2 s target. |
 | VT-008 | FR-022, FR-069 | Set the child's volume to full. Measure the sound level at 1 m with a phone app, at several adult settings including the highest. | The level never exceeds the one the adult set. At the highest setting it is 80 to 90 dB(A). |
 | VT-009 | FR-004, FR-040, FR-045 | Link 5 new tags over USB, then restart the player. | Each tag ID is shown correctly, and each tag plays the right media after the restart. |
 | VT-010 | FR-045, FR-046 | With an album card in place, use play, stop, next and previous, then remove the card. | Each control works, and removing the card stops the sound. |
 | VT-011 | FR-049, FR-053 | Press next while a token plays. Separately, interrupt a token with a card, remove the card and press play. | The next token loads. After the card is removed, the loaded token plays from its beginning. |
-| VT-012 | FR-064 | Play 3 tokens in a row. | Each next token is at the reader before the current track ends. |
-| VT-013 | FR-054, FR-059 | Present an unlinked token, an unlinked card and a good card. | Token: "oops" sound, ejected, next one plays. Unlinked card: red light and "oops" sound. Good card: green light. |
+| VT-012 | FR-064 | Play 3 tokens in a row. | No token moves while a track is playing. Each next token loads and plays after the track ends, without a press of play. |
+| VT-013 | FR-054, FR-059 | Load an unlinked token behind a good one. Separately, present an unlinked card and a good card. | Unlinked token: the good track finishes first, then "oops" sound, ejected, next one plays. Unlinked card: red light and "oops" sound. Good card: green light. |
 | VT-014 | FR-008, FR-056, FR-061 | In radio mode, use next and previous, then insert a card. Repeat with an empty radio folder. | The buttons work, the card interrupts, and the empty folder gives the "oops" sound. |
 | VT-015 | FR-010, FR-060 | Switch modes 10 times. | The mode and its indicator match the switch every time. |
 | VT-016 | FR-065, FR-068 | Connect an external audio system to the line output and mute the speakers. | Both channels play on the external system, and the speakers are silent. |
@@ -343,6 +361,11 @@ IDs follow the same rules as requirement IDs.
 | VT-029 | FR-074 | Check the datasheet of the chosen battery module. Do not test by abusing the cells. | All four protections are listed. |
 | VT-030 | FR-075 | Read the build instructions, and inspect the closed player. | The adult-only instruction is present, and the cells cannot be reached. |
 | VT-031 | FR-073 | Charge a flat battery with the plug-in power supply. | It reaches a full charge. |
+| VT-032 | FR-076, FR-077 | While a token, a card and the radio play in turn: pause for 10 s, resume, stop, then press play. For the card and the radio, do this on the second track. | Each resumes from where it paused, within 1 s. The stop button stops it, and play then restarts the same track from its beginning. |
+| VT-033 | FR-079 | Move the mode switch while a token plays, and again while the radio plays. Then move it while a card plays, and remove the card. | The token and the radio stop, and nothing plays until play is pressed. The card keeps playing, and the new mode applies after it is removed. |
+| VT-034 | FR-080, FR-081 | With a card and with the radio: press next while waiting and while paused, press previous on the first track, and pass the last track with loop on and with loop off. With tokens: press next while waiting and while paused. | Next always moves on and plays. Previous replays the first track. The set starts again with loop on, and stops with loop off. |
+| VT-035 | FR-082, FR-083 | Press previous and loop while a token plays. Turn loop 1 on, then press it again. Turn it on once more, then press stop and play. Repeat with loop on a card. Then turn on both loop 1 and loop on a card, and press next. | Previous and loop have no effect on the token. The second press and stop each turn the repeat off. Next turns loop 1 off, and loop stays on. |
+| VT-036 | FR-084 | Link a token and a card to files that are not on the SD card, then present them. | Each gives the same result as an unlinked tag in VT-013. |
 
 ## 4. Out of scope
 
@@ -381,7 +404,7 @@ with the answer or a link to the requirement or decision.
 | OQ-018 | Which requirements are in the first release? | 2.5 | Answered: section 2.5 |
 | OQ-019 | Is Bluetooth only for receiving audio, or also for sending to headphones and speakers? Do volume limits, sleep timer and rewards apply to it? | FR-017 | Open |
 | OQ-020 | Can the MP3 shield support resume or recording, if they are added later? The pages read so far mention neither. Check the MY1690X datasheet. (Both are Low priority.) | FR-024, FR-033 | Open |
-| OQ-021 | Which controller suits the full feature set: Arduino UNO or the Thing Plus ESP32 WROOM (WRL-15663)? | FR-014, FR-027, all | Open |
+| OQ-021 | Which controller suits the full feature set: Arduino UNO or the Thing Plus ESP32 WROOM (WRL-15663)? The MY1690X shield pulls its serial input (D9) and card detect (D5) up to its own supply, about 5 V on an UNO ([schematic][mp3-sch], v11), above the ESP32's 3.6 V input limit ([datasheet](https://documentation.espressif.com/esp32_datasheet_en.pdf) v5.3, table 5-3), so remove R4 from the shield, or add a level shifter on D9, before connecting a Thing Plus (DD-024). | FR-014, FR-027, all | Answered: the Thing Plus, DD-017; the UNO for bench tests, DD-016 |
 | OQ-022 | Can the controller set the volume, input source and mute of the ZK-502C (DFR0803)? The vendor page mentions only a knob. If it cannot, the child's software volume, sleep timer and alarm fade-in may not act on Bluetooth audio. | FR-011, FR-017, FR-022, FR-030, FR-041 | Open |
 | OQ-023 | Which battery module: BCPB3 (5 cells, 14 to 21 V outputs) or BCPB2 (3 cells, 12 V)? Owner to test. With BCPB3, does the amplifier run directly from the battery, replacing the 12 V rail in DD-004? For either: can it charge while playing? The NFC module takes 3.3 to 5.5 V, so a step-down supply is needed with both. | 3.5, DD-004 | Open |
 | OQ-024 | What drop height, temperature range and direct sun must it survive? (Answered: no beach use; IP40 for the prototype, IP51 at most, FR-038.) | FR-031, FR-038 | Part answered |
@@ -397,13 +420,20 @@ with the answer or a link to the requirement or decision.
 | OQ-034 | Must the device play MP3 files directly? | FR-058 | Answered: yes, FR-058. The Tsunami does not meet this as listed; the MY1690X does. |
 | OQ-035 | In radio mode, are fobs in the cue ignored? How is radio mode selected? | FR-008, FR-010 | Answered: yes, FR-061; by the mode switch, FR-010 |
 | OQ-036 | When a token is replayed after a card is removed, does it start from the beginning or continue? | FR-053 | Answered: from the beginning, FR-053 |
-| OQ-037 | How early should the next token be moved to the reader? (Answered: after a card interrupts, play starts the token now at the reader, not the interrupted track, FR-053.) | FR-053, FR-064 | Part answered |
+| OQ-037 | How early should the next token be moved to the reader? | FR-053, FR-064 | Answered: not early; it moves after the current track ends, FR-064, DD-015. After a card interrupts, the token at the reader is therefore the interrupted one, and it plays from its beginning, FR-053 |
 | OQ-038 | Which cheaper equivalents suit the published design? (Answered: AUD 300 limit covers all purchased items but not printing, FR-066, DD-012.) | FR-066, 1.2 | Part answered |
 | OQ-039 | Is the line output in version 1, does it carry Bluetooth, and do the speakers mute? | FR-065, FR-068 | Answered: yes, split before the amplifier, DD-011; no Bluetooth, FR-065; speakers mute with a slide switch, FR-068 |
 | OQ-040 | How fast can the playback board start and stop? To be measured. (Answered: target 0.2 s, limit 0.5 s, FR-062, with button lights as the fallback, DD-014.) | FR-062 | Part answered |
 | OQ-041 | Are the USB ports behind the adult-only panel? | FR-034, FR-042, FR-063 | Answered: yes, FR-042 |
 | OQ-042 | What makes version 1 portable? | FR-031 | Answered: 3 kg at most, with a carry handle, FR-031 |
 | OQ-043 | What battery safety is required? | 3.5, 3.8, FR-067 | Answered: FR-074, FR-075 |
+| OQ-044 | What is the longest acceptable gap between cue tracks, now that the token changes after the track ends? | FR-070, VT-003 | Answered: 5 s, FR-070 |
+| OQ-045 | After stop, does play restart the current track, or the whole album or radio set? While paused, does the sleep timer keep running? | FR-076, FR-077, FR-078 | Answered: the current track, FR-077; yes, FR-078 |
+| OQ-046 | Does the ZK-502C select its AUX input at power-on, and can any nearby phone connect to its Bluetooth in version 1? Owner to test. | FR-017, FR-022 | Open |
+| OQ-047 | Are the assumed behaviours A1 to A10 in [architecture.md](architecture.md) section 5.3 right? They cover cases such as moving the mode switch during playback. | FR-008, FR-010, FR-046, FR-049, FR-050, FR-052 | Answered: yes, FR-079 to FR-084 |
+| OQ-048 | Which I2C input/output expander, and at what price? It needs at least 13 signals, 3.3 V operation, and an address that does not clash with the NFC reader at 0x24. | FR-066, DD-018 | Answered: the SX1509 breakout, subject to testing, DD-023 |
+| OQ-049 | Are these choices in the playback software right? (a) The 2-hour sleep timer limit counts from the first press. (b) After an album or the radio set finishes, play starts it again from the beginning, with a new order for the radio. (c) With loop on, the radio makes a new order each time round. (d) What next does to loop 1. (e) If play is pressed before a card has been read, the card plays as soon as it is ready. (f) When the sleep timer ends, loop and loop 1 stay as they were. | FR-008, FR-011, FR-035, FR-047, FR-050, FR-052 | Answered: yes to all; for (d), next turns loop 1 off. FR-035, FR-047, FR-081, FR-083 |
+| OQ-050 | How can the player find how many tracks are in a folder before playing it? The MY1690X manual lists only a count for the folder now playing (command 0x2F). The software needs it to reject a card with missing files (FR-084), and to know the last track of an album. To be tested with the `mp3_timing` bench sketch, command `c`. | FR-007, FR-059, FR-081, FR-084 | Open |
 
 ## 6. Glossary
 

@@ -3,33 +3,35 @@
 This project purpose is to create a simple, fun, multi functional stand alone, audio player for kids.  
 
 ## Current phase
-Architecture, for version 1. The functional spec was approved for version 1
-on 2026-12-28. Do not write firmware until the proof of concept phase.
+Proof of concept, for version 1, since 2026-12-29. Prove each module alone before
+combining them (DD-001). Tokens and cards are placed by hand (DD-022).
 
-### Where we left off (2026-12-28)
-- Version 1 scope: spec section 2.5. Tests: spec section 3.12.
-- No architecture work done yet, and no parts chosen. Candidates and
-  prices: spec section 1.2.
-- Next: propose the version 1 architecture, with modules that can each be
-  proven alone before integration (DD-001).
-- Owner's bench tests, riskiest first: MY1690X start/stop speed (OQ-040),
-  reading a card with a token at the reader (OQ-030), amp power-on pop
-  (OQ-029), battery board choice (OQ-023), reading tags through the case
-  wall (OQ-027). Ask for results.
-- Terms: a token is one track, a card is an album or adult card, and the
-  cue is the physical stack of tokens.
+### Where we are (2026-12-29)
+- Done: spec and architecture agreed, except for the token mechanism. Playback
+  control, sleep timer, shuffle and tag list are written in lib/, and all 47 of
+  their tests pass on the PC.
+- Bench tests: the UNO set-up works (blink). mp3_timing, nfc_two_tags and
+  controller_check have not been run yet.
+- Now: the owner is wiring the hardware and drawing the KiCad schematic.
+- Next: get the bench test results, then write the player and tag reader modules.
+- Details, known problems and open questions are in docs/status.md.
 
 ## Future phases
-- Proof of concept
 - Detailed design
 - Prototype Testing
 - Verification
 - Release and maintenance
 
 ## Key documents
+- docs/status.md: where we left off. Read it at the start of a session and
+  update it at the end when requested. Keep it under a page.
 - docs/functional-spec.md: requirements, the source of truth
 - docs/decisions.md: design decisions and the reasons for them
+- docs/architecture.md: modules, signals, pins and playback behaviour
 - README.md: short overview only, no detailed requirements
+- lib/, test/ and bench/: product code, its tests, and throwaway bench sketches
+- hardware/: design files and notes for any hardware design elements of the project
+- reference/: storage for any reference material for the various components used in the project.
 
 Read the spec before proposing any design or code.
 
@@ -45,12 +47,15 @@ Read the spec before proposing any design or code.
 - Do not commit or push. I manage git myself using Fork.
 
 ## Hardware
-- MCU: TBD
-- Power: TBD
-- Interfaces: TBD
+- MCU: SparkFun Thing Plus ESP32 WROOM, WRL-15663 (DD-017). Arduino UNO R3 for
+  some bench tests (DD-016)
+- Power: 12 V rail (DD-004). Battery board TBD (OQ-023)
+- Interfaces: serial to the MP3 shield. I2C to the NFC reader and the SX1509
+  expander. Pins are in docs/architecture.md section 4
 
 ## Firmware
-- Language and framework: TBD
-- Build command: TBD
-- Flash command: TBD
-- Test command: TBD
+- Language and framework: C++, Arduino framework, PlatformIO
+- Build command: `pio run -e <environment>`, for the bench sketches
+- Flash command: `pio run -e <environment> -t upload`
+- Test command: `pio test -e pc_tests` on the PC, or `pio test -e board_tests` on
+  the Thing Plus

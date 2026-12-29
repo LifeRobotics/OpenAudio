@@ -26,6 +26,16 @@ A log of design choices and the reasons for them. Requirements are in
 | DD-012 | Track cost and use the cheapest part that does the job | Accepted | 2026-12-28 |
 | DD-013 | Keep the version 1 tag list in the controller's memory | Accepted | 2026-12-28 |
 | DD-014 | Button lights if the response is too slow | Accepted | 2026-12-28 |
+| DD-015 | Change the token after the track ends | Accepted | 2026-12-29 |
+| DD-016 | Use an Arduino UNO for the bench tests | Accepted | 2026-12-29 |
+| DD-017 | Use the Thing Plus ESP32 as the main controller | Accepted | 2026-12-29 |
+| DD-018 | Use an expander for the buttons and lights | Accepted | 2026-12-29 |
+| DD-019 | Use a knob for the child's volume | Accepted | 2026-12-29 |
+| DD-020 | Mute the speakers at the amplifier's input | Accepted | 2026-12-29 |
+| DD-021 | Reserve folders for radio songs and system sounds | Accepted | 2026-12-29 |
+| DD-022 | Place tokens and cards by hand in the proof of concept | Accepted | 2026-12-29 |
+| DD-023 | Try the SX1509 breakout as the expander | Accepted, subject to testing | 2026-12-29 |
+| DD-024 | Remove R4 from the MP3 shield for the prototype | Accepted, subject to testing | 2026-12-29 |
 
 ## Decisions
 
@@ -324,6 +334,214 @@ add lights on the buttons, or similar, to show that the player is working.
 
 **Consequences:** Measure the response early, because button lights affect the
 choice of buttons, wiring and cost.
+
+### DD-015: Change the token after the track ends
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-054, FR-062, FR-064, FR-070, OQ-037, OQ-044, DD-002
+
+**Context:** The spec had the next token at the reader before the current track
+ended, to keep the gap to 1 s or less. An unlinked token would then be found in
+the middle of a song.
+
+**Options considered:**
+
+- Load early: short gaps, but the mechanism and the software must handle two
+  tokens at once.
+- Change after the track ends: simpler, but with a longer gap.
+
+**Decision:** Eject the token and load the next one when its track ends.
+
+**Reason:** It is simpler, and a slightly longer gap is acceptable.
+
+**Consequences:** The token at the reader is always the one playing. The "oops"
+sound for an unlinked token cannot interrupt a song. The gap now depends on the
+mechanism, with a limit of 5 s (FR-070).
+
+### DD-016: Use an Arduino UNO for the bench tests
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** OQ-021, OQ-030, OQ-040
+
+**Context:** The bench tests need a controller before the main one is chosen.
+Small throwaway sketches are allowed for them, ahead of the proof of concept.
+
+**Options considered:**
+
+- Arduino UNO: the MY1690X shield plugs straight in, with no loose wires.
+- Thing Plus ESP32: a candidate for the final design, but the shield would need
+  loose wires. The shield also pulls some signals up to about 5 V, which must be
+  checked against the ESP32's limits first.
+
+**Decision:** Use the UNO, with PlatformIO. The sketches are in `bench/`.
+
+**Reason:** It is the quickest and safest way to test the shield.
+
+**Consequences:** This does not choose the main controller (OQ-021). Timings of
+the MY1690X itself should carry over, but the final wiring will differ.
+
+### DD-017: Use the Thing Plus ESP32 as the main controller
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-040, FR-017, OQ-021, DD-013, DD-016
+
+**Context:** The controller must hold the tag list as a text file, and has to
+suit later versions too.
+
+**Options considered:**
+
+- Arduino UNO: the MP3 shield plugs straight in, but the chip has only 1 KB of
+  permanent data memory and 2 KB of RAM.
+- Thing Plus ESP32: listed with 16 MB of flash, and has Bluetooth, but the shield
+  must be wired to it.
+
+**Decision:** Use the Thing Plus ESP32.
+
+**Reason:** It has room for the tag list and for later features, and the owner
+already has one.
+
+**Consequences:** The line to the shield's serial input needs a level shifter,
+because it is pulled up to about 5 V and the ESP32's limit is 3.6 V. The UNO stays
+in use for the bench tests that need the shield.
+
+### DD-018: Use an expander for the buttons and lights
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** OQ-048, DD-017
+
+**Context:** Version 1 needs about 24 signals, and the Thing Plus has 21 pins.
+
+**Options considered:** An I2C input/output expander, or fewer controls and lights.
+
+**Decision:** Connect the buttons, mode switch and lights through an expander.
+
+**Reason:** It keeps every control, and leaves pins spare for the token mechanism.
+
+**Consequences:** One more part to buy. The part is not chosen yet (OQ-048).
+
+### DD-019: Use a knob for the child's volume
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-022, DD-005, DD-009
+
+**Context:** The child's volume is set in software, and there is no screen.
+
+**Options considered:** A knob (potentiometer), or up and down buttons.
+
+**Decision:** Use a knob.
+
+**Reason:** Its position shows the setting, and it needs only one pin.
+
+**Consequences:** The software must set the volume from the knob at power-on,
+before anything plays.
+
+### DD-020: Mute the speakers at the amplifier's input
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-068, FR-017, DD-011
+
+**Context:** A switch must silence the speakers without affecting the line output.
+
+**Options considered:**
+
+- In the amplifier's input wires: a small signal, so a small switch will do.
+- In the speaker wires: also mutes Bluetooth, but carries the full speaker current.
+
+**Decision:** Put the switch in the amplifier's input wires, after the split to
+the line output.
+
+**Reason:** It is simple and cheap.
+
+**Consequences:** It will not mute Bluetooth audio, so it must be reconsidered
+when Bluetooth is added.
+
+### DD-021: Reserve folders for radio songs and system sounds
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-008, FR-054, FR-056
+
+**Context:** The MP3 player finds files by a 2-digit folder and a track number.
+
+**Options considered:** Fixed folders, or a setting in the tag list file.
+
+**Decision:** Folder 99 holds radio songs, folder 98 holds system sounds, and 01 to
+97 hold everything else.
+
+**Reason:** It is simple, and needs no setting.
+
+**Consequences:** The radio is limited to 255 songs, and there can be up to 97
+albums.
+
+### DD-022: Place tokens and cards by hand in the proof of concept
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Related:** FR-039, FR-064, FR-070, DD-001, DD-002
+
+**Context:** The token mechanism is not designed yet. The owner will plan it later.
+
+**Options considered:** Wait for the mechanism, or test the rest without it.
+
+**Decision:** In the proof of concept, the tester places tokens and cards on the
+reader, and removes them, by hand.
+
+**Reason:** Everything else can be proven without the mechanism.
+
+**Consequences:** The cue's own requirements (FR-039, FR-064, FR-070) cannot be
+fully verified until the mechanism exists. The software keeps the cue in its own
+module, so that a manual version can be swapped for the real one.
+
+### DD-023: Try the SX1509 breakout as the expander
+
+- **Status:** Accepted, subject to testing
+- **Date:** 2026-12-29
+- **Related:** OQ-048, DD-018, FR-066
+
+**Context:** DD-018 needs an I2C expander with at least 13 signals at 3.3 V.
+
+**Options considered:** Only the SparkFun SX1509 breakout was looked at in detail.
+
+**Decision:** Try the SparkFun 16 Output I/O Expander Breakout, SX1509.
+
+**Reason:** It has 16 channels, runs from 3.3 V, can drive lights, and has built-in
+pull-ups and debounce for buttons. Its address does not clash with the NFC reader.
+
+**Consequences:** It adds AUD 13.35. It has pin headers, not a Qwiic socket, so it
+needs an adapter cable.
+
+### DD-024: Remove R4 from the MP3 shield for the prototype
+
+- **Status:** Accepted, subject to testing
+- **Date:** 2026-12-29
+- **Related:** DD-016, DD-017, FR-019
+
+**Context:** Resistor R4 on the MY1690X shield pulls its serial input, pin D9, up to
+about 5 V. The ESP32's limit is 3.6 V.
+
+**Options considered:**
+
+- Remove R4: no extra part, but needs fine soldering.
+- Remove R4 and bridge Q1: also works, but the shield would no longer be safe on a
+  5 V UNO.
+- Separate level shifter: no soldering on the shield, but one more part and more
+  wiring.
+
+**Decision:** Remove R4 and leave Q1 in place, for the prototype. Makers can use a
+separate level shifter instead.
+
+**Reason:** Q1 still passes the signal, R1 still pulls the MP3 chip's input up to
+3.3 V, and the shield still works on the UNO.
+
+**Consequences:** Before connecting the ESP32, D9 must be measured with the shield
+powered and must be 3.3 V or less. Which method the published design uses is
+decided later.
 
 ## Template
 

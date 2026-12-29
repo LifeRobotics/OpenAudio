@@ -82,7 +82,6 @@ $RECYCLE.BIN/
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
 
 # Local History for Visual Studio Code
@@ -90,3 +89,23 @@ $RECYCLE.BIN/
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+### KiCad
+# Backups, lock files, autosaves and per-user settings
+*-backups/
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.kicad_prl
+_autosave-*
+~*.lck
+fp-info-cache
+
+### Reference material
+# Third-party datasheets and design files, kept on the owner's PC only
+/reference/
+
+### PlatformIO
+# .vscode/launch.json is also ignored, by the VS Code rules above. PlatformIO
+# generates it, with personal file paths in it.
+# Build output and downloaded libraries
+.pio/
