@@ -50,6 +50,7 @@ were read on 2026-12-28 from the linked pages, not from full datasheets.
 | Mode select | Quadrature encoder, continuous turn | Not stated | Possible. See OQ-006. |
 | Display | Basic screen or e-ink, as the primary output | Not stated | Possible. See OQ-007. |
 | Input/output expander | [SparkFun SX1509 breakout][sx1509] | Not stated | 16 channels over I2C, 1.425 to 3.6 V supply, up to 15 mA sink per channel, addresses 0x3E, 0x3F, 0x70 or 0x71 ([datasheet][sx1509-ds]). To be tried (DD-023). |
+| Track progress lights | [SparkFun Qwiic LED Stick, APA102C][ledstick] | Not stated | For a later version (FR-071), not version 1. 10 colour LEDs, controlled over I2C at address 0x23 by default, so it needs no extra controller pins. Current draw and price not checked. |
 | Token mechanism | Servo or motor to play media in sequence from the cue | Not stated | To be planned later by the owner. Not used in the proof of concept (DD-022). |
 
 Prices at Core Electronics on 2026-12-28, in AUD including GST:
@@ -80,6 +81,7 @@ microphone (FR-024).
 [amp]: https://www.dfrobot.com/product-2208.html
 [sx1509]: https://www.sparkfun.com/products/13601
 [sx1509-ds]: https://github.com/sparkfun/SparkFun_SX1509_Arduino_Library/tree/main/extras
+[ledstick]: https://github.com/sparkfun/Qwiic_LED_Stick
 [t313]: https://www.dfrobot.com/product-890.html
 [t314]: https://www.dfrobot.com/product-893.html
 [t321]: https://www.dfrobot.com/product-932.html
